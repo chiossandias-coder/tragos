@@ -237,6 +237,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#nav,.fin,.red,.tema,.modo,.nota{--vid:var(--bg)}}@media(prefers-reduced-transparency:reduce){#nav,.fin,.red,.tema,.modo,.nota{--vid:var(--bg)}}
 @media (prefers-reduced-motion:no-preference){img.llega{animation:llega .35s ease-out}}@keyframes llega{from{opacity:0}}
 .sello .jr{transform:none}.t b.lg{font-size:clamp(15px,4.6vw,20px);overflow-wrap:anywhere}
+#cno{align-items:center}#lno{flex:none;font-weight:600;font-size:var(--t-m);color:var(--soft);margin-inline-end:4px}#cno [aria-pressed=true]{background:var(--ink);color:var(--bg);text-decoration:line-through}#cno [aria-pressed=true] .ic{margin-inline-end:-4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important;animation:none!important}}
 </style></head><body>
 <nav id="nav" aria-label="Secciones"></nav>
@@ -244,8 +245,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <section id="v-inicio"><div id="hero"></div><div class="panel"><div class="circ" id="circ"></div><div class="revisa nota" hidden></div><div class="vtabs" role="tablist" aria-label="Qué mostrar" id="vtabs"></div><div id="filas" role="tabpanel"></div></div></section>
 <section id="v-tragos" hidden><div class="cab"><h1 tabindex="-1">La carta</h1><p class="sub" id="cuantos" aria-live="polite"></p></div>
 <label class="buscar"><i data-i="lupa"></i><input id="buscat" type="search" placeholder="Pisco, menta, negroni…" aria-label="Buscar trago por nombre o ingrediente" autocomplete="off"></label>
-<div class="chs desl" id="cdest" role="group" aria-label="Destilado"></div><div class="chs desl" id="csab" role="group" aria-label="Sabor y ocasión"></div><input type="hidden" id="fdest">
-<div class="fila_"><button class="rojo" data-cr="nuevo">Crear mi trago</button><details class="mas_"><summary id="masf">Más filtros</summary><div class="sels"><label>Tipo<select id="ftipo"></select></label><label>Intensidad<select id="fint"><option value="">Todas</option><option>Suave</option><option>Media</option><option>Fuerte</option></select></label><label>Evitar<select id="fevi"></select></label></div><div class="chs" id="evis"></div></details></div>
+<div class="chs desl" id="cdest" role="group" aria-label="Destilado"></div><div class="chs desl" id="csab" role="group" aria-label="Sabor y ocasión"></div><div class="chs desl" id="cno" role="group" aria-labelledby="lno"></div><input type="hidden" id="fdest">
+<div class="fila_"><button class="rojo" data-cr="nuevo">Crear mi trago</button><details class="mas_"><summary id="masf">Más filtros</summary><div class="sels"><label>Tipo<select id="ftipo"></select></label><label>Intensidad<select id="fint"><option value="">Todas</option><option>Suave</option><option>Media</option><option>Fuerte</option></select></label><label>Evitar algo más<select id="fevi"></select></label></div><div class="chs" id="evis"></div></details></div>
 <div class="ests" id="estados"></div><div id="listas"></div></section>
 <section id="v-bar" hidden><div class="cab"><h1 tabindex="-1">Mi repisa</h1><p class="sub" id="barsub"></p><button class="lnk" id="barsal" data-n="tragos" data-e="listos"></button></div>
 <div class="modo"><button data-modo="mia">Lo que tengo</button><button data-modo="todo">Agregar a mano</button></div>
@@ -847,7 +848,7 @@ const abiertos=new Set(lee('tragos-grupos',[0,1,2,3,4,5]));
 const bCrea=()=>{const t=limpio($('busca').value,32).trim();return `<button class="rojo" data-pr="nuevo" data-val="${t}">Crear ${t?`«${t}»`:'producto'}</button>`};
 const pintaIng=()=>{const mia=modo=='mia',q=norm($('busca').value.trim());
 todos('[data-modo]',b=>b.setAttribute('aria-pressed',b.dataset.modo==modo));$('soloTodo').hidden=mia;
-const nl_=R.filter(listo).length;$('cats').innerHTML=['Todo',...CATS].map((t,i)=>{const n=i?G[i-1][1].filter(x=>!mia||tengo.has(x[0])).length:1;return n?`<button data-cat="${i-1}" aria-pressed="${cat==i-1}">${t}${i&&mia?` ${n}`:''}</button>`:''}).join('');$('barsal').hidden=!nl_;$('barsal').textContent=`Ver los ${pl(nl_,'trago que te sale','tragos que te salen')}`;$('barsub').textContent=tengo.size?`${pl(tengo.size,'cosa','cosas')} en casa${botellas.length?`, ${pl(botellas.length,'botella escaneada','botellas escaneadas')}`:''}.`:'Todavía está vacía.';
+const nl_=R.filter(r=>listo(r)&&libre(r)).length;$('cats').innerHTML=['Todo',...CATS].map((t,i)=>{const n=i?G[i-1][1].filter(x=>!mia||tengo.has(x[0])).length:1;return n?`<button data-cat="${i-1}" aria-pressed="${cat==i-1}">${t}${i&&mia?` ${n}`:''}</button>`:''}).join('');$('barsal').hidden=!nl_;$('barsal').textContent=`Ver los ${pl(nl_,'trago que te sale','tragos que te salen')}`;$('barsub').textContent=tengo.size?`${pl(tengo.size,'cosa','cosas')} en casa${botellas.length?`, ${pl(botellas.length,'botella escaneada','botellas escaneadas')}`:''}.`:'Todavía está vacía.';
 $('ings').innerHTML=G.map(([g,l],i)=>{if(cat>=0&&cat!=i)return'';const t=l.filter(x=>tengo.has(x[0])).length,ab=mia||!!q||cat==i||abiertos.has(i),m=l.filter(([k,n])=>(!mia||tengo.has(k))&&norm(n+' '+(ALIAS[k]||'')).includes(q));if(!m.length)return'';
 return `<div class="rep"><h2>${mia||q||cat==i?`${g} <span>${mia?t:`${t} de ${l.length}`}</span>`:`<button class="plie" data-g="${i}" aria-expanded="${ab}" aria-controls="gr${i}">${g} <span data-c="${i}">${t} de ${l.length}</span>${ic('baja')}</button>`}</h2><div class="est" id="gr${i}"${ab?'':' hidden'}>${m.map(([k,n],j)=>{const b=nBot(k),f=b.find(x=>x.f);return `<button class="b" style="--i:${j}" ${mia?`data-ver="${k}"`:`data-k="${k}" aria-pressed="${tengo.has(k)}"`}><span class="pie_">${imB(k)}</span>${f?`<img class="fot" src="${esc(f.f)}" alt="">`:''}<em>${esc(b[0]?.n||n)}${tengo.has(k)&&nivel(k)<2?`<small class="qp">${NIV[nivel(k)]}</small>`:''}</em></button>`}).join('')}</div></div>`}).join('')||(mia&&tengo.size?vac('b:pisco','No tienes nada de eso en la repisa.',`<div class="bot"><button class="claro" data-modo="todo">Agregarlo a mano</button>${bCrea()}</div>`):mia?vac('b:pisco','Escanea una botella o agrégala a mano.','<button class="rojo" data-esc>Escanear</button>'):`<div class="vac"><p>Eso no está en la lista. Prueba con otro nombre o créalo tú.</p>${bCrea()}</div>`)};
 
@@ -855,8 +856,10 @@ let nCompra=99;
 const deHoy=l=>l[Math.floor(Date.now()/864e5)%l.length];
 const pinta=()=>{
 [...compra].forEach(k=>tengo.has(k)&&compra.delete(k));guarda('tragos-compra',[...compra]);
+// Pedir algo que estaba en «No quiero» lo vuelve a mostrar
+for(const k of[$('fdest').value,filtro])if(noq.delete(k))guardaNo();
 const cta={listos:[],cambio:[],uno:[],mas:[]},c={};
-R.forEach(r=>{const e=estado(r);cta[e].push(r);if(e=='uno')(c[faltan(r)[0]]??=[]).push(r.n)});
+R.filter(libre).forEach(r=>{const e=estado(r);cta[e].push(r);if(e=='uno')(c[faltan(r)[0]]??=[]).push(r.n)});
 [...poco,...media].forEach(k=>tengo.has(k)||ponNivel(k,2));menu();
 const ej=EJEMPLO.filter(k=>tengo.has(k));if(vb<3&&!ej.length)revisado();
 todos('.revisa',x=>{x.hidden=vb>2;x.innerHTML=vb>2?'':`<p><b>¿De verdad tienes esto?</b> Venía marcado de ejemplo: ${ej.map(min).join(', ')}.</p><div class="bot"><button class="rojo" data-ej="si">Sí, lo tengo</button><button class="claro" data-ej="no">No, sácalo</button></div>`});
@@ -1027,11 +1030,15 @@ const tiene=(r,s)=>r.i.some(x=>s.split(' ').includes(x.k)),conGas=r=>tiene(r,'co
 const cremoso=r=>tiene(r,'coco crema leche hpina'),fresco=r=>r.x.includes('h')&&(conGas(r)||tiene(r,'menta lmnd jengibre'))||tiene(r,'menta soda');
 const SABOR={dulce:['Dulce',r=>perfil(r).d>=4&&perfil(r).m<3],citrico:['Cítrico',r=>perfil(r).a>=3],amargo:['Amargo',r=>perfil(r).m>=2],fresco:['Refrescante',fresco],cremoso:['Cremoso',cremoso],
 calor:['Para el calor',r=>fresco(r)&&r.f!='Fuerte'||tiene(r,'hpina')],aperitivo:['Aperitivo',r=>tiene(r,'aperol campari fiero vseco espum rama')&&!cremoso(r)],grupo:['Para compartir',r=>r.i.filter(x=>!x.o).length<=4&&(conGas(r)||tiene(r,'tinto pipeno lmnd'))&&r.f!='Fuerte'],sobremesa:['Sobremesa',r=>tiene(r,'cafe lcafe cacao frang fernet araucano manzan')||cremoso(r)&&r.t!='sa'||tiene(r,'whisky')&&r.v=='bajo']};
-let sabor='';const evita=new Set(lee('tragos-evita',[]).filter(k=>N[k])),libre=r=>!r.i.some(x=>evita.has(x.k));
+let sabor='';const evita=new Set(lee('tragos-evita',[]).filter(k=>N[k])),noq=new Set([].concat(lee('tragos-noquiero',[])).filter(k=>k=='sa'||k=='brandy'||DEST[k])),
+// «No quiero»: familias completas. Incluye los licores hechos con ese destilado; lo opcional no cuenta
+NOLIC={ron:' malibu',gin:' ginend',whisky:' sc drambuie irlandesa',brandy:' kirsch'},llevaD=(r,k)=>k=='sa'?r.t=='sa':r.i.some(x=>!x.o&&(DEST[k][1]+(NOLIC[k]||'')).split(' ').includes(x.k)),
+libre=r=>!r.i.some(x=>evita.has(x.k))&&![...noq].some(k=>llevaD(r,k)),guardaNo=()=>guarda('tragos-noquiero',[...noq]);
 const pasaDest=(r,d)=>d=='sa'?r.t=='sa':usaDest(r,d);
 const chips=()=>{const a=$('cdest').scrollLeft,b=$('csab').scrollLeft,d=$('fdest').value;
 $('cdest').innerHTML=[['','Todos'],...Object.entries(DEST).map(([k,[n]])=>[k,n]),['sa','Sin alcohol'],['otros','Sin destilado']].map(([k,n])=>`<button data-cd="${k}" aria-pressed="${k==d}">${n}</button>`).join('');
 $('csab').innerHTML=Object.entries(SABOR).map(([k,[n]])=>`<button data-cs="${k}" aria-pressed="${k==sabor}">${n}</button>`).join('');$('cdest').scrollLeft=a;$('csab').scrollLeft=b;
+const s=$('cno').scrollLeft;$('cno').innerHTML='<span id="lno">No quiero</span>'+[['sa','Tragos sin alcohol'],...Object.entries(DEST).map(([k,[n]])=>[k,n])].map(([k,n])=>`<button data-no="${k}" aria-pressed="${noq.has(k)}">${n}${noq.has(k)?ic('x'):''}</button>`).join('');$('cno').scrollLeft=s;
 $('fevi').innerHTML='<option value="">Elegir…</option>'+G.map(([g,l])=>`<optgroup label="${g}">${l.filter(x=>!evita.has(x[0])).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</optgroup>`).join('');
 $('evis').innerHTML=[...evita].map(k=>`<button data-sinev="${k}" aria-label="Volver a mostrar tragos con ${min(k)}">Sin ${min(k)} ${ic('x')}</button>`).join('');
 const n=(filtro!='todos')+!!$('fint').value+evita.size;$('masf').textContent='Más filtros'+(n?` (${n})`:'')};
@@ -1080,6 +1087,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 if(d.gira){gira(+d.gira);foc(`[data-gira="${d.gira}"]`)}
 else if('cd' in d){$('fdest').value=d.cd;pinta();foc(`[data-cd="${d.cd}"]`)}
 else if(d.cs&&!d.n){sabor=sabor==d.cs?'':d.cs;pinta();foc(`[data-cs="${d.cs}"]`)}
+else if(d.no){const k=d.no;if(noq.has(k))noq.delete(k);else{noq.add(k);if($('fdest').value==k)$('fdest').value='';if(k=='sa'&&filtro=='sa')filtro='todos'}guardaNo();pintaIng();pinta();foc(`[data-no="${k}"]`)}
 else if(d.sinev){evita.delete(d.sinev);guarda('tragos-evita',[...evita]);pinta();foc('#fevi')}
 else if(d.vs){vasos=+d.vs;ficha();foc(`[data-vs="${d.vs}"]`)}
 else if(d.un){unidad=d.un;guarda('tragos-unidad',unidad);ficha();foc(`[data-un="${d.un}"]`)}
@@ -1214,7 +1222,7 @@ if(al<1){r.t='sa';r.f='Sin alcohol'}else r.f=al<12?'Suave':al<22?'Media':'Fuerte
 if(r.id=='cafe-irlandes'||r.id=='cafe-amaretto')r.capas=[['#3a1a0e',.84],['#fff3dc',.16]];
 if(r.metodo=='En capas'){const o=(r.id=='celos'?[['lcafe',.66],['lmenta',.34]]:r.i.filter(x=>x.q>=5||r.v=='shot').map(x=>[x.k,x.q])),s=o.reduce((a,x)=>a+x[1],0);r.capas=o.map(([k,q])=>[TINTE[k]?.[0]||'#ffffff',q/s])}}
 for(const r of [...NUEVOS,...R.filter(r=>r.libro),...CERV.map(c=>({...c,id:'cv-'+c.id,v:'pinta',x:'e',d:[]}))])DIB['t:'+r.id]=async()=>{const cv=lienzo(1,1);await pintaVaso(cv,{v:r.v,h:r.x.includes('h'),e:r.x.includes('e'),s:r.x.includes('s'),d:new Set(r.d),capas:r.capas,esp:r.esp},[h2(r.a),h2(r.b)],1);return recorta(cv)};
-Object.assign(DEST,{brandy:['Brandy','brandy calvados']});for(const k in NING)if(NING[k][8])UNI[k]=[NING[k][8],1];
+Object.assign(DEST,{brandy:['Brandy','brandy calvados']});for(const k in NING)if(NING[k][1]==0)DESTILADOS.push(MIO[k]||k);for(const k in NING)if(NING[k][8])UNI[k]=[NING[k][8],1];
 for(const [k,v] of Object.entries({brandy:'calvados',calvados:'brandy',lframb:'cassis',cassis:'lframb',lmandar:'triple',lmentab:'lmenta',ldurazno:'lalba',lalba:'ldurazno',lcereza:'cassis',jarframb:'granad',jarfresa:'granad',granad:'jarframb',falernum:'orgeat',orgeat:'falernum',dubonnet:'vrojo',sc:'whisky',anis:'sambuca',ajenjo:'anis',amarula:'irlandesa',irlandesa:'amarula',lamargo:'sprite',mangof:'mango',durazno:'damasco',damasco:'durazno',lcoco:'coco',bitnar:'amargo',charv:'chara',chara:'charv',ginend:'gin',blanco:'espum',jframb:'arand'}))(SUB[k]??=[]).push(v);
 Object.assign(ALIAS,{brandy:'hennessy coñac cognac torres',irlandesa:'baileys',amaretto:'disaronno',midori:'midori',lmandar:'mandarine napoleon',anis:'pernod ricard',ajenjo:'absenta',lframb:'chambord framboise',stout:'guinness',calvados:'calvados',jarlima:'cordial lime',framb:'frambuesa',toronja:'toronja pomelo'});
 PISTAS.unshift(['irlandesa',/bailey|irish cream|crema irlandesa/],['amarula',/amarula/],['amaretto',/amaretto|disaronno/],['sambuca',/sambuca/],['limoncello',/limoncello/],['chara',/chartreuse.*(amarill|jaune|yellow)/],['charv',/chartreuse/],['galliano',/galliano/],['drambuie',/drambuie|irish mist/],['sc',/southern comfort/],['midori',/midori/],['cassis',/cassis/],['dubonnet',/dubonnet/],['anis',/pastis|pernod|ricard/],['ajenjo',/absint|absent|ajenjo/],['ldurazno',/(licor|schnapps).*(durazno|peach)/],['kirsch',/kirsch/],['ginend',/sloe/],['calvados',/calvados/],['brandy',/brandy|cognac|conac|hennessy|martell/],['oporto',/oporto|\bporto\b|port wine/],['jerez',/jerez|sherry|madeira/],['sake',/\bsake\b/],['stout',/stout|guinness/],['sidra',/sidra|cider/],['rosado',/vino rosad|\brose\b/],['blanco',/vino blanco|sauvignon blanc|chardonnay/],['miel',/\bmiel\b|honey/],['yogur',/yogh?urt?/]);
@@ -1224,7 +1232,7 @@ sec.firstElementChild.insertAdjacentHTML('afterend',`<div class="modo" id="cmodo
 sec.insertAdjacentHTML('beforeend','<div id="cOtros" hidden></div>');
 const pintaOtros=()=>{todos('[data-car]',b=>b.setAttribute('aria-pressed',b.dataset.car==carta));envu.hidden=carta!='tragos';$('cOtros').hidden=carta=='tragos';if(carta=='tragos')return pinta();
 $('cuantos').textContent=carta=='guia'?'Técnicas para preparar mejor':pl(CERV.length,'estilo','estilos');
-$('cOtros').innerHTML=carta=='cervezas'?`<div class="rej">${CERV.map((c,i)=>`<button class="t azul" data-cv="${c.id}" style="--i:${i}"><span class="sello"><span>${im('t:cv-'+c.id)}</span></span><b>${c.n}</b><small>${c.abv} de alcohol</small></button>`).join('')}</div><h2 class="h gh">Tragos con cerveza</h2><div class="rej">${R.filter(F.cerveza[1]).map(tarjeta).join('')}</div>`
+$('cOtros').innerHTML=carta=='cervezas'?`<div class="rej">${CERV.map((c,i)=>`<button class="t azul" data-cv="${c.id}" style="--i:${i}"><span class="sello"><span>${im('t:cv-'+c.id)}</span></span><b>${c.n}</b><small>${c.abv} de alcohol</small></button>`).join('')}</div><h2 class="h gh">Tragos con cerveza</h2><div class="rej">${R.filter(r=>F.cerveza[1](r)&&libre(r)).map(tarjeta).join('')}</div>`
 :`<div class="guias">${GUIA.map(g=>`<article><span class="gi">${im('t:'+g.img)}</span><div><h2 class="h">${g.n}</h2><p class="gq">${g.q}</p><ol>${g.p.map(p=>`<li>${p}</li>`).join('')}</ol><p class="sub">${g.w}</p><div class="chs">${R.filter(r=>r.metodo==g.met).slice(0,6).map(r=>`<button data-r="${r.id}">${r.n}</button>`).join('')}</div></div></article>`).join('')}</div>`};
 const abreCerv=c=>{abierto=null;luzDe(c);$('dlg').innerHTML=`<div class="ft"><div class="cub" aria-hidden="true">${im('t:cv-'+c.id)}</div><button class="red iz" data-x aria-label="Volver">${ic('atras')}</button><div class="afi" style="--n:${tam(c.n+'      ')}"><h2 class="tit" id="dt">${c.n}</h2><div class="cvi">${im('t:cv-'+c.id)}</div><p class="gq cen">${c.nota}</p><dl class="dat">${[['Fermentación',c.ferm],['Color',c.color],['Alcohol',c.abv],['Amargor (IBU)',c.ibu],['Vaso',c.copa],['Va bien con',c.marida]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></div>`;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;anima($('dlg'),'entra',1600)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.car){carta=d.car;pintaOtros();document.querySelector(`[data-car=${carta}]`).focus({preventScroll:true})}else if(d.cv)abreCerv(CERV.find(c=>c.id==d.cv));else if(d.n=='tragos'&&d.e){carta='tragos';pintaOtros()}});
@@ -1258,7 +1266,7 @@ else if(d.v){vasos=Math.min(20,Math.max(1,vasos+ +d.v));ficha();document.querySe
 else if('fav' in d){fav.has(abierto)?fav.delete(abierto):fav.add(abierto);guarda('tragos-fav',[...fav]);ficha();pinta();const c=document.querySelector('[data-fav]');c.focus({preventScroll:true});anima(c,'late',700)}
 else if('x' in d)b.closest('dialog').close();
 else if(d.ej){if(d.ej=='no')EJEMPLO.forEach(k=>tengo.delete(k));revisado();guardaBar();pintaIng();pinta();document.querySelector(`#v-${vista} h1`).focus({preventScroll:true})}
-else if(b.id=='quita'){sinFiltros();evita.clear();guarda('tragos-evita',[]);pinta();$('buscat').focus()}
+else if(b.id=='quita'){sinFiltros();evita.clear();guarda('tragos-evita',[]);noq.clear();guardaNo();pintaIng();pinta();$('buscat').focus()}
 else if(b.id=='mibar'){borrado=null;MIBAR.forEach(k=>tengo.add(k));guardaBar();pintaIng();pinta();avisa('Marqué 25 botellas comunes. Desmarca las que no tengas')}
 else if(b.id=='limpiar'){if(borrado){borrado.t.forEach(k=>tengo.add(k));vb=borrado.vb;guarda('tragos-mibar',vb);borrado=null;avisa('Listo, recuperé lo que tenías')}else if(tengo.size){borrado={t:[...tengo],vb};tengo.clear();avisa('Desmarqué todo. Puedes deshacerlo con el mismo botón')}guardaBar();pintaIng();pinta()}});
 document.addEventListener('change',e=>{const i=e.target.id;if(i=='farch')deFoto(e.target.files[0]);
